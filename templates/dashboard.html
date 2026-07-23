@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}상품 목록{% endblock %}
+{% block content %}
+<h2>등록된 상품</h2>
+<form method="get" action="{{ url_for('dashboard') }}">
+  상품 검색: <input type="text" name="q" value="{{ query }}" maxlength="50" placeholder="제목 또는 설명"><br>
+  <button type="submit">검색</button>
+</form>
+<ul>
+  {% for product in products %}
+    <li class="product-item">
+      {% if product.image_filename %}
+        <img src="{{ url_for('product_image', product_id=product.id) }}" alt="{{ product.title }} 상품 사진" width="160" height="120" loading="lazy">
+      {% else %}
+        <div class="product-image-placeholder" role="img" aria-label="상품 사진 없음">상품 사진 없음</div>
+      {% endif %}
+      <a href="{{ url_for('view_product', product_id=product.id) }}">{{ product.title }}</a>
+      - 가격: {{ product.price }}
+    </li>
+  {% else %}
+    <li>표시할 상품이 없습니다.</li>
+  {% endfor %}
+</ul>
+{% if session.get('user_id') %}
+  <p><a href="{{ url_for('new_product') }}">새 상품 등록</a></p>
+  <p><a href="{{ url_for('chat') }}">전체 채팅으로 이동</a></p>
+{% else %}
+  <p>상품 등록·채팅·신고는 <a href="{{ url_for('login') }}">로그인</a> 후 이용할 수 있습니다.</p>
+{% endif %}
+{% endblock %}

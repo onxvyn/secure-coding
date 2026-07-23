@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}포인트 송금{% endblock %}
+{% block content %}
+<h2>가상 포인트 송금</h2>
+<p>과제용 가상 포인트이며 실제 금융 거래가 아닙니다.</p>
+<p>현재 보유 포인트: {{ user.balance }}</p>
+
+{% if recipients %}
+  <form method="post" action="{{ url_for('transfer') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="request_token" value="{{ request_token }}">
+
+    <label for="receiver-id">받는 사용자</label>
+    <select id="receiver-id" name="receiver_id" required>
+      {% for recipient in recipients %}
+        <option value="{{ recipient.id }}">{{ recipient.username }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="amount">송금액</label>
+    <input id="amount" name="amount" type="number" min="1" max="1000000" required>
+
+    <label for="current-password">현재 비밀번호</label>
+    <input id="current-password" name="current_password" type="password" maxlength="64" required>
+
+    <button type="submit">송금</button>
+  </form>
+{% else %}
+  <p>송금 가능한 활성 사용자가 없습니다.</p>
+{% endif %}
+{% endblock %}

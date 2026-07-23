@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}상품 상세보기{% endblock %}
+{% block content %}
+<h2>{{ product.title }}</h2>
+{% if product.image_filename %}
+  <img src="{{ url_for('product_image', product_id=product.id) }}" alt="{{ product.title }} 상품 사진" width="480" loading="lazy">
+{% else %}
+  <div class="product-image-placeholder" role="img" aria-label="상품 사진 없음">상품 사진 없음</div>
+{% endif %}
+<p>{{ product.description }}</p>
+<p>가격: {{ product.price }}</p>
+<p>판매자: {{ seller.username if seller else '알 수 없음' }}</p>
+{% if is_owner or product.status != 'ACTIVE' %}
+  <p>상태: {{ product.status }}</p>
+{% endif %}
+{% if is_owner and product.status != 'DELETED' %}
+  <p><a href="{{ url_for('edit_product', product_id=product.id) }}">상품 수정</a></p>
+  <form method="post" action="{{ url_for('delete_product', product_id=product.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">상품 삭제</button>
+  </form>
+{% endif %}
+{% if current_user and current_user.role == 'USER' and not is_owner and product.status == 'ACTIVE' %}
+  <p><a href="{{ url_for('report_product', product_id=product.id) }}">이 상품 신고</a></p>
+{% elif not current_user %}
+  <p>신고와 판매자 소통은 <a href="{{ url_for('login') }}">로그인</a> 후 이용할 수 있습니다.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}프로필{% endblock %}
+{% block content %}
+<h2>프로필 관리</h2>
+<p>사용자명: {{ user.username }}</p>
+<p>보유 포인트: {{ user.balance }}</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  소개글: <br>
+  <textarea name="bio" rows="4" cols="50" maxlength="500">{{ user.bio or '' }}</textarea><br>
+  <button type="submit">프로필 업데이트</button>
+</form>
+<p><a href="{{ url_for('change_password') }}">비밀번호 변경</a></p>
+<p><a href="{{ url_for('transfer') }}">포인트 송금</a></p>
+{% if user.role == 'ADMIN' %}
+  <p><a href="{{ url_for('admin') }}">관리자 페이지</a></p>
+{% endif %}
+
+<h3>내 상품</h3>
+<ul>
+  {% for product in products %}
+    <li class="own-product-item">
+      <a href="{{ url_for('view_product', product_id=product.id) }}">{{ product.title }}</a>
+      - 가격: {{ product.price }} / 상태: {{ product.status }}
+      {% if product.status != 'DELETED' %}
+        - <a href="{{ url_for('edit_product', product_id=product.id) }}">수정</a>
+      {% endif %}
+    </li>
+  {% else %}
+    <li>등록한 상품이 없습니다.</li>
+  {% endfor %}
+</ul>
+
+<h3>최근 송금 내역</h3>
+<ul>
+  {% for transfer_item in transfers %}
+    <li class="transfer-item">
+      {{ transfer_item.created_at }} /
+      {% if transfer_item.sender_id == user.id %}
+        보냄: {{ transfer_item.receiver_username }}에게 {{ transfer_item.amount }}점
+      {% else %}
+        받음: {{ transfer_item.sender_username }}에게서 {{ transfer_item.amount }}점
+      {% endif %}
+    </li>
+  {% else %}
+    <li>송금 내역이 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

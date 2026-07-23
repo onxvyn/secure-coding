@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}관리자{% endblock %}
+{% block content %}
+<h2>관리자 페이지</h2>
+
+<h3>사용자 관리</h3>
+<ul>
+  {% for managed_user in users %}
+    <li>
+      {{ managed_user.username }} / {{ managed_user.role }} / {{ managed_user.status }}
+      <form method="post" action="{{ url_for('admin_update_user', user_id=managed_user.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>역할
+          <select name="role">
+            <option value="USER"{% if managed_user.role == 'USER' %} selected{% endif %}>USER</option>
+            <option value="ADMIN"{% if managed_user.role == 'ADMIN' %} selected{% endif %}>ADMIN</option>
+          </select>
+        </label>
+        <label>상태
+          <select name="status">
+            <option value="ACTIVE"{% if managed_user.status == 'ACTIVE' %} selected{% endif %}>ACTIVE</option>
+            <option value="DORMANT"{% if managed_user.status == 'DORMANT' %} selected{% endif %}>DORMANT</option>
+          </select>
+        </label>
+        <button type="submit">사용자 변경</button>
+      </form>
+    </li>
+  {% else %}
+    <li>사용자가 없습니다.</li>
+  {% endfor %}
+</ul>
+
+<h3>상품 관리</h3>
+<ul>
+  {% for managed_product in products %}
+    <li>
+      {{ managed_product.title }} / 판매자: {{ managed_product.seller_username }} / {{ managed_product.status }}
+      <form method="post" action="{{ url_for('admin_update_product_status', product_id=managed_product.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>상태
+          <select name="status">
+            {% for allowed_status in ('ACTIVE', 'BLOCKED', 'DELETED') %}
+              <option value="{{ allowed_status }}"{% if managed_product.status == allowed_status %} selected{% endif %}>{{ allowed_status }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">상품 상태 변경</button>
+      </form>
+    </li>
+  {% else %}
+    <li>상품이 없습니다.</li>
+  {% endfor %}
+</ul>
+
+<h3>신고 관리</h3>
+<ul>
+  {% for managed_report in reports %}
+    <li>
+      신고자: {{ managed_report.reporter_username }} /
+      대상: {{ managed_report.target_username or managed_report.target_product_title }} /
+      상태: {{ managed_report.status }} /
+      사유: {{ managed_report.reason }}
+      {% if managed_report.status == 'PENDING' %}
+        <form method="post" action="{{ url_for('admin_dismiss_report', report_id=managed_report.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">DISMISSED로 종료</button>
+        </form>
+      {% endif %}
+    </li>
+  {% else %}
+    <li>신고가 없습니다.</li>
+  {% endfor %}
+</ul>
+
+<h3>전체 송금 내역</h3>
+<ul>
+  {% for transfer_item in transfers %}
+    <li class="admin-transfer-item">
+      {{ transfer_item.created_at }} /
+      {{ transfer_item.sender_username }} → {{ transfer_item.receiver_username }} /
+      {{ transfer_item.amount }}점
+    </li>
+  {% else %}
+    <li>송금 내역이 없습니다.</li>
+  {% endfor %}
+</ul>
+
+<h3>관리자 작업 로그</h3>
+<ul>
+  {% for log in admin_logs %}
+    <li>{{ log.created_at }} / {{ log.admin_username }} / {{ log.action }} / {{ log.target_type }}:{{ log.target_id }}</li>
+  {% else %}
+    <li>관리자 작업 로그가 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

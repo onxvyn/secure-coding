@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}새 상품 등록{% endblock %}
+{% block content %}
+<h2>상품 등록</h2>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  제목: <input type="text" name="title" minlength="2" maxlength="100" required><br>
+  설명: <br>
+  <textarea name="description" rows="4" cols="50" maxlength="2000" required></textarea><br>
+  가격: <input type="number" name="price" min="1" max="100000000" required><br>
+  상품 사진: <input type="file" name="image" accept="image/png,image/jpeg"><br>
+  <small>선택 사항, PNG 또는 JPEG, 최대 2MB</small><br>
+  <button type="submit">등록하기</button>
+</form>
+{% endblock %}

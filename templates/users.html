@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}사용자 목록{% endblock %}
+{% block content %}
+<h2>사용자 목록</h2>
+<form method="get">
+  사용자명 검색: <input type="text" name="q" value="{{ query }}" maxlength="50"><br>
+  <button type="submit">검색</button>
+</form>
+<ul>
+  {% for listed_user in users %}
+    <li>
+      <a href="{{ url_for('user_detail', user_id=listed_user.id) }}">{{ listed_user.username }}</a>
+      {% if listed_user.bio %}- {{ listed_user.bio }}{% endif %}
+    </li>
+  {% else %}
+    <li>표시할 사용자가 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

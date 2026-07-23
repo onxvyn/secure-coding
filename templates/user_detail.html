@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}사용자 프로필{% endblock %}
+{% block content %}
+<h2>{{ public_user.username }}</h2>
+<p>{{ public_user.bio or '소개글이 없습니다.' }}</p>
+{% if current_user.role == 'USER' and current_user.id != public_user.id %}
+  <p><a href="{{ url_for('report_user', user_id=public_user.id) }}">이 사용자 신고</a></p>
+{% endif %}
+{% if current_user.id != public_user.id %}
+  <p><a href="{{ url_for('private_chat', user_id=public_user.id) }}">1대1 채팅</a></p>
+{% endif %}
+{% endblock %}
